@@ -6,147 +6,55 @@
 <title>BISTRO BOSS</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; -webkit-user-select: none; }
-  body { background: #14171d; color: #fff; overflow: hidden; width: 100vw; height: 100vh; display: flex; flex-direction: column; }
-
-  /* Title Screen */
-  #title-screen {
-    position: absolute; inset: 0; background: radial-gradient(circle at center, #2c3e50 0%, #14171d 100%);
-    z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 16px; text-align: center; padding: 20px;
-  }
-  .game-logo {
-    font-size: 3.2rem; font-weight: 900; color: #f1c40f; letter-spacing: 3px;
-    text-shadow: 0 4px 20px rgba(241, 196, 15, 0.55);
-  }
-  .game-sub { color: #dfe6e9; font-size: 0.98rem; max-width: 420px; line-height: 1.5; }
-  .play-btn {
-    background: linear-gradient(45deg, #2ecc71, #27ae60); color: #fff; border: none;
-    padding: 14px 40px; border-radius: 14px; font-size: 1.2rem; font-weight: bold;
-    cursor: pointer; box-shadow: 0 6px 20px rgba(46, 204, 113, 0.45); transition: 0.15s;
-  }
-  .play-btn:active { transform: scale(0.95); }
-
-  /* Top HUD */
-  .top-hud {
-    position: absolute; top: 8px; left: 8px; right: 8px; z-index: 10;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap;
-    pointer-events: none;
-  }
+  body { background: #14171d; color: #fff; overflow: hidden; width: 100vw; height: 100vh; display: flex; flex-direction: column; touch-action: none; }
+  #title-screen { position: fixed; inset: 0; background: radial-gradient(circle at center, #2c3e50 0%, #14171d 100%); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 20px; }
+  .game-logo { font-size: 3rem; font-weight: 900; color: #f1c40f; letter-spacing: 3px; text-shadow: 0 4px 20px rgba(241, 196, 15, 0.55); }
+  .game-sub { color: #dfe6e9; font-size: 0.95rem; max-width: 400px; line-height: 1.5; }
+  .play-btn { background: linear-gradient(45deg, #2ecc71, #27ae60); color: #fff; border: none; padding: 16px 44px; border-radius: 14px; font-size: 1.25rem; font-weight: bold; cursor: pointer; box-shadow: 0 6px 20px rgba(46, 204, 113, 0.5); touch-action: manipulation; }
+  .top-hud { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 20; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap; pointer-events: none; }
   .hud-col { display: flex; flex-direction: column; gap: 5px; pointer-events: auto; }
-  .hud-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .brand-tag {
-    background: linear-gradient(135deg, #f39c12, #d35400); color: #fff; padding: 5px 11px; border-radius: 10px;
-    font-weight: 900; font-size: 0.85rem; letter-spacing: 1px; box-shadow: 0 3px 8px rgba(0,0,0,0.4);
-  }
-  .stat-pill {
-    background: rgba(18, 22, 30, 0.92); border: 1.5px solid #3d485d;
-    padding: 5px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: bold;
-    display: flex; align-items: center; gap: 5px; box-shadow: 0 3px 8px rgba(0,0,0,0.4);
-  }
+  .hud-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .brand-tag { background: linear-gradient(135deg, #f39c12, #d35400); color: #fff; padding: 5px 10px; border-radius: 10px; font-weight: 900; font-size: 0.8rem; }
+  .stat-pill { background: rgba(18, 22, 30, 0.92); border: 1.5px solid #3d485d; padding: 4px 9px; border-radius: 10px; font-size: 0.78rem; font-weight: bold; display: flex; align-items: center; gap: 4px; }
   .money-pill { border-color: #2ecc71; color: #2ecc71; }
   .star-pill { border-color: #f1c40f; color: #f1c40f; }
   .serve-pill { border-color: #3498db; color: #74b9ff; }
-  .stock-bar {
-    background: rgba(18, 22, 30, 0.88); border: 1px solid #3d485d;
-    padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; color: #dfe6e9;
-    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-  }
-  
-  .hud-btn {
-    background: #2c3e50; color: #fff; border: 1.5px solid #576574;
-    padding: 6px 11px; border-radius: 10px; font-size: 0.8rem; font-weight: bold;
-    cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.35); transition: 0.1s;
-  }
-  .hud-btn:active { transform: scale(0.95); }
-  .btn-build { background: #e67e22; border-color: #f39c12; color: #fff; }
-  .btn-staff { background: #8e44ad; border-color: #9b59b6; color: #fff; }
-  .btn-stock { background: #16a085; border-color: #1abc9c; color: #fff; }
-
-  /* Canvas */
-  #gameCanvas { display: block; width: 100%; height: 100%; background: #2d3436; }
-
-  /* Controls */
-  .joystick-zone {
-    position: absolute; bottom: 20px; left: 20px; width: 112px; height: 112px;
-    background: rgba(255, 255, 255, 0.14); border: 2px solid rgba(255, 255, 255, 0.35);
-    border-radius: 50%; z-index: 15; touch-action: none;
-  }
-  .joystick-knob {
-    position: absolute; top: 50%; left: 50%; width: 44px; height: 44px;
-    background: rgba(255, 255, 255, 0.92); border-radius: 50%;
-    transform: translate(-50%, -50%); box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    pointer-events: none;
-  }
-  .action-btn {
-    position: absolute; bottom: 24px; right: 24px; width: 84px; height: 84px;
-    background: linear-gradient(135deg, #ff9f43, #ee5253); border: 3px solid #fff;
-    border-radius: 50%; z-index: 15; font-size: 2rem; color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.5); cursor: pointer; opacity: 0.4; transition: 0.15s;
-  }
+  .stock-bar { background: rgba(18, 22, 30, 0.88); border: 1px solid #3d485d; padding: 4px 9px; border-radius: 8px; font-size: 0.72rem; color: #dfe6e9; display: flex; gap: 7px; flex-wrap: wrap; }
+  .hud-btn { background: #2c3e50; color: #fff; border: 1.5px solid #576574; padding: 6px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+  .btn-build { background: #e67e22; border-color: #f39c12; }
+  .btn-staff { background: #8e44ad; border-color: #9b59b6; }
+  .btn-stock { background: #16a085; border-color: #1abc9c; }
+  #gameCanvas { display: block; width: 100vw; height: 100vh; background: #2d3436; }
+  .joystick-zone { position: fixed; bottom: 20px; left: 20px; width: 112px; height: 112px; background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; z-index: 25; touch-action: none; }
+  .joystick-knob { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; background: rgba(255, 255, 255, 0.92); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .action-btn { position: fixed; bottom: 24px; right: 24px; width: 84px; height: 84px; background: linear-gradient(135deg, #ff9f43, #ee5253); border: 3px solid #fff; border-radius: 50%; z-index: 25; font-size: 2rem; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.5); cursor: pointer; opacity: 0.45; touch-action: manipulation; }
   .action-btn.ready { opacity: 1; transform: scale(1.07); box-shadow: 0 0 20px rgba(255, 159, 67, 0.9); }
   .action-label { font-size: 0.66rem; font-weight: bold; margin-top: -2px; }
-
-  /* Modals */
-  .modal-overlay {
-    display: none; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.8);
-    z-index: 30; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-card {
-    background: #1e2430; border: 2px solid #4a5568; border-radius: 14px;
-    width: 100%; max-width: 450px; max-height: 85vh; display: flex; flex-direction: column;
-    overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.75);
-  }
-  .modal-header {
-    background: #283040; padding: 12px 16px; display: flex; justify-content: space-between;
-    align-items: center; border-bottom: 1px solid #3a4458;
-  }
-  .modal-header h3 { font-size: 1rem; color: #f1c40f; }
-  .close-btn { background: #e74c3c; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-  .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-
-  .list-row {
-    background: #272f3d; border: 1px solid #3b4659; border-radius: 10px; padding: 10px 12px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .row-info h4 { font-size: 0.92rem; color: #fff; margin-bottom: 3px; }
-  .row-info p { font-size: 0.76rem; color: #b2bec3; line-height: 1.3; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { background: #1e2430; border: 2px solid #4a5568; border-radius: 14px; width: 100%; max-width: 440px; max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-header { background: #283040; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3a4458; }
+  .modal-header h3 { font-size: 0.95rem; color: #f1c40f; }
+  .close-btn { background: #e74c3c; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .modal-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; touch-action: pan-y; }
+  .list-row { background: #272f3d; border: 1px solid #3b4659; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .row-info h4 { font-size: 0.9rem; color: #fff; margin-bottom: 3px; }
+  .row-info p { font-size: 0.75rem; color: #b2bec3; line-height: 1.3; }
   .row-actions { display: flex; align-items: center; gap: 6px; }
-  .qty-btn {
-    background: #34495e; color: #fff; border: none; width: 28px; height: 28px;
-    border-radius: 6px; font-weight: bold; cursor: pointer;
-  }
-  .buy-btn {
-    background: #2ecc71; color: #000; border: none; padding: 7px 12px;
-    border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
-  }
+  .qty-btn { background: #34495e; color: #fff; border: none; width: 30px; height: 30px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .buy-btn { background: #2ecc71; color: #000; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
   .buy-btn:disabled { background: #4a5568; color: #8892a0; cursor: not-allowed; }
-
-  /* Bankruptcy Screen */
-  #bankrupt-modal {
-    display: none; position: absolute; inset: 0; background: rgba(15, 0, 0, 0.94);
-    z-index: 50; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 20px; gap: 16px;
-  }
-  #bankrupt-modal h1 { font-size: 2.8rem; color: #ff4757; text-shadow: 0 0 20px rgba(255, 71, 87, 0.7); }
-  #bankrupt-modal p { color: #dfe4ea; font-size: 1rem; max-width: 360px; }
-  .restart-btn {
-    background: linear-gradient(45deg, #ff4757, #ff6b81); color: #fff; border: none;
-    padding: 12px 26px; border-radius: 10px; font-size: 1.05rem; font-weight: bold; cursor: pointer;
-  }
+  #bankrupt-modal { display: none; position: fixed; inset: 0; background: rgba(15, 0, 0, 0.94); z-index: 80; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 16px; }
+  #bankrupt-modal h1 { font-size: 2.6rem; color: #ff4757; }
+  .restart-btn { background: linear-gradient(45deg, #ff4757, #ff6b81); color: #fff; border: none; padding: 14px 28px; border-radius: 10px; font-size: 1.05rem; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
-
-  <!-- Title Screen -->
   <div id="title-screen">
     <div style="font-size: 3.6rem;">👨‍🍳🍳</div>
     <div class="game-logo">BISTRO BOSS</div>
     <div class="game-sub">เริ่มต้นจากเงินทุน 200 บาทกับโต๊ะอาหารตัวเดียว เดินซื้อวัตถุดิบที่ตลาดสด ผัดกะเพราและข้าวไข่เจียวเสิร์ฟลูกค้า ไต่ระดับร้านจาก 0.0 ถึง 5.0 ดาว พร้อมจ้างทีมงานและขยายร้านได้ไม่จำกัด!</div>
-    <button class="play-btn" onclick="startGame()">เปิดร้านเลย!</button>
+    <button class="play-btn" id="start-btn">เปิดร้านเลย!</button>
   </div>
-
-  <!-- Top HUD -->
   <div class="top-hud">
     <div class="hud-col">
       <div class="hud-group">
@@ -155,7 +63,7 @@
         <div class="stat-pill star-pill">⭐ <span id="hud-stars">0.0</span> / 5.0 ดาว</div>
         <div class="stat-pill serve-pill">🍽️ เสิร์ฟแล้ว: <span id="hud-served">0</span> จาน</div>
       </div>
-      <div class="stock-bar" id="hud-stock-bar">
+      <div class="stock-bar">
         <span>🧊 สต็อก:</span>
         <span>🦐 กุ้ง: <b id="stk-shrimp">0</b></span>
         <span>🥩 หมู: <b id="stk-pork">0</b></span>
@@ -171,46 +79,511 @@
       <button class="hud-btn" onclick="toggleFullScreen()">⛶ แนวนอน</button>
     </div>
   </div>
-
-  <!-- Game World -->
   <canvas id="gameCanvas"></canvas>
+  <div class="joystick-zone" id="joystick-zone"><div class="joystick-knob" id="joystick-knob"></div></div>
+  <button class="action-btn" id="hand-btn" onclick="triggerHandAction()"><span>✋</span><span class="action-label" id="hand-label">โต้ตอบ</span></button>
+  <div class="modal-overlay" id="grocery-modal"><div class="modal-card"><div class="modal-header"><h3>🛒 ร้านขายของชำ (เงิน: <span id="shop-money">200</span> บาท)</h3><button class="close-btn" onclick="closeModals()">ปิด</button></div><div class="modal-body" id="grocery-list"></div></div></div>
+  <div class="modal-overlay" id="menu-modal"><div class="modal-card"><div class="modal-header"><h3>📖 สมุดเมนูอาหารประจำร้าน (3 เมนู)</h3><button class="close-btn" onclick="closeModals()">ปิด</button></div><div class="modal-body" id="menu-list"></div></div></div>
+  <div class="modal-overlay" id="fridge-modal"><div class="modal-card"><div class="modal-header"><h3>🧊 เลือกชุดวัตถุดิบในตู้เย็น</h3><button class="close-btn" onclick="closeModals()">ปิด</button></div><div class="modal-body" id="fridge-prep-list"></div></div></div>
+  <div class="modal-overlay" id="fridge-view-modal"><div class="modal-card"><div class="modal-header"><h3>📦 สต็อกวัตถุดิบในตู้เย็น</h3><button class="close-btn" onclick="closeModals()">ปิด</button></div><div class="modal-body" id="fridge-stock-list"></div></div></div>
+  <div class="modal-overlay" id="build-modal"><div class="modal-card"><div class="modal-header"><h3>🔨 ก่อสร้าง & ขยายพื้นที่ร้าน</h3><button class="close-btn" onclick="closeModals()">ปิด</button></div><div class="modal-body" id="build-list"></div></div></div>
+  <div class="modal-overlay" id="staff-modal"><div class="modal-card"><div class="modal-header"><h3>👥 จ้างพนักงาน (5 ตำแหน่ง — จ้างได้ไม่จำกัด)</h3><button class="close-btn" onclick="closeModals()">ปิด</button></div><div class="modal-body" id="staff-list"></div></div></div>
+  <div id="bankrupt-modal"><h1>คุณล้มละลาย</h1><p>เงินทุนหมดเกลี้ยงและไม่มีวัตถุดิบเหลือพอทำอาหารขายได้อีกแล้ว กิจการจำเป็นต้องปิดตัวลง</p><button class="restart-btn" onclick="resetGame()">เริ่มใหม่ในการทำธุรกิจ</button></div>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const GROCERY_ITEMS = [
+  { id: 'shrimp', name: 'กุ้งสด', price: 30, icon: '🦐' },
+  { id: 'pork', name: 'หมูสับ', price: 20, icon: '🥩' },
+  { id: 'basil', name: 'ใบกะเพรา', price: 15, icon: '🌿' },
+  { id: 'rice', name: 'ข้าวสวย', price: 10, icon: '🍚' },
+  { id: 'egg', name: 'ไข่ไก่', price: 10, icon: '🥚' }
+];
+const RECIPES = [
+  { id: 'krapao_kung', name: 'กะเพรากุ้ง', price: 95, icon: '🍤', req: { shrimp: 1, basil: 1, rice: 1 }, desc: 'กุ้ง 1 + ใบกะเพรา 1 + ข้าว 1' },
+  { id: 'krapao_moo', name: 'กะเพราหมูสับ', price: 75, icon: '🍛', req: { pork: 1, basil: 1, rice: 1 }, desc: 'หมูสับ 1 + ใบกะเพรา 1 + ข้าว 1' },
+  { id: 'omelet_rice', name: 'ข้าวไข่เจียว', price: 45, icon: '🍳', req: { egg: 1, rice: 1 }, desc: 'ไข่ไก่ 1 + ข้าว 1' }
+];
+const STAFF_TYPES = [
+  { id: 'buyer', name: '1. คนซื้อของชำ', cost: 120, color: '#1abc9c', desc: 'วิ่งไปซื้อวัตถุดิบที่ตลาดสดเมื่อของใกล้หมด' },
+  { id: 'chef', name: '2. พ่อครัว', cost: 150, color: '#ffffff', desc: 'หยิบวัตถุดิบจากตู้เย็นมาผัดในกระทะและวางรอเสิร์ฟ' },
+  { id: 'server', name: '3. เด็กเสิร์ฟ', cost: 110, color: '#3498db', desc: 'ยกอาหารจากเคาน์เตอร์ไปเสิร์ฟลูกค้าและมารอที่จุดวาง' },
+  { id: 'cleaner', name: '4. คนทำความสะอาด & ล้างจาน', cost: 100, color: '#f1c40f', desc: 'เก็บจานสกปรกไปล้างที่ซิงก์จนสะอาดและยืนรอจานใหม่' },
+  { id: 'cashier', name: '5. แคชเชียร์ต้อนรับ', cost: 130, color: '#e84393', desc: 'ยืนต้อนรับ พาลูกค้าไปนั่งโต๊ะและรับออเดอร์อัตโนมัติ' }
+];
+let state = {}, buyQuantities = { shrimp: 1, pork: 1, basil: 1, rice: 1, egg: 1 }, keys = {}, joyVec = { x: 0, y: 0 }, lastTime = 0, started = false, viewW = window.innerWidth, viewH = window.innerHeight;
 
-  <!-- Virtual Joystick & Hand Action Button -->
-  <div class="joystick-zone" id="joystick-zone">
-    <div class="joystick-knob" id="joystick-knob"></div>
-  </div>
-  <button class="action-btn" id="hand-btn" onclick="triggerHandAction()">
-    <span>✋</span>
-    <span class="action-label" id="hand-label">โต้ตอบ</span>
-  </button>
+function startGame() {
+  document.getElementById('title-screen').style.display = 'none';
+  started = true;
+  resize();
+  initState();
+}
+const startBtn = document.getElementById('start-btn');
+startBtn.addEventListener('click', startGame);
+startBtn.addEventListener('touchstart', function(e) { e.preventDefault(); startGame(); }, { passive: false });
 
-  <!-- Modal: Grocery Shop (Outdoor) -->
-  <div class="modal-overlay" id="grocery-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>🛒 ร้านขายของชำ (เงิน: <span id="shop-money">200</span> บาท)</h3>
-        <button class="close-btn" onclick="closeModals()">ปิด</button>
-      </div>
-      <div class="modal-body" id="grocery-list"></div>
-    </div>
-  </div>
+function initState() {
+  state = {
+    money: 200, servedCount: 0, stars: 0.0, floorLevel: 1,
+    inventory: { shrimp: 0, pork: 0, basil: 0, rice: 0, egg: 0 },
+    player: { x: 160, y: 240, speed: 155, holding: null, walkAnim: 0 },
+    tables: [{ id: 1, x: 180, y: 290, customerId: null, foodRecipeId: null, dirty: false }],
+    stoves: [{ id: 1, x: 105, y: 155, cookingRecipeId: null, progress: 0, done: false }],
+    sinks: [{ id: 1, x: 205, y: 155, hasDirtyPlate: false, progress: 0 }],
+    counters: [{ id: 1, x: 155, y: 215, foodRecipeId: null }],
+    staff: [], customers: [], spawnTimer: 1.5, floatingTexts: [], nearestTarget: null
+  };
+  document.getElementById('bankrupt-modal').style.display = 'none';
+  updateHUD();
+}
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  viewW = window.innerWidth; viewH = window.innerHeight;
+  canvas.width = viewW * dpr; canvas.height = viewH * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize); resize();
+function toggleFullScreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else if (document.exitFullscreen) document.exitFullscreen();
+}
+const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
+let joyActive = false;
+function handleJoyMove(clientX, clientY) {
+  const rect = joyZone.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  let dx = clientX - cx, dy = clientY - cy;
+  const maxR = rect.width / 2 - 15, dist = Math.hypot(dx, dy);
+  if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+  joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+}
+joyZone.addEventListener('pointerdown', e => { joyActive = true; joyZone.setPointerCapture(e.pointerId); handleJoyMove(e.clientX, e.clientY); });
+joyZone.addEventListener('pointermove', e => { if (joyActive) handleJoyMove(e.clientX, e.clientY); });
+joyZone.addEventListener('pointerup', () => { joyActive = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(-50%, -50%)'; });
+window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
-  <!-- Modal: Menu Book -->
-  <div class="modal-overlay" id="menu-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>📖 สมุดเมนูอาหารประจำร้าน (3 เมนู)</h3>
-        <button class="close-btn" onclick="closeModals()">ปิด</button>
-      </div>
-      <div class="modal-body" id="menu-list"></div>
-    </div>
-  </div>
+function getMapLayout() {
+  const isPortrait = viewH > viewW;
+  const restW = isPortrait ? Math.min(viewW - 24, 340 + (state.floorLevel - 1) * 20) : Math.min(viewW * 0.64, 440 + (state.floorLevel - 1) * 45);
+  const restH = isPortrait ? Math.min(viewH * 0.48, 280 + (state.floorLevel - 1) * 20) : Math.min(viewH * 0.68, 320 + (state.floorLevel - 1) * 28);
+  const restX = 12, restY = 92;
+  const marketX = isPortrait ? restX : restX + restW + 16;
+  const marketY = isPortrait ? restY + restH + 38 : restY + 25;
+  return {
+    restX, restY, restW, restH,
+    fridge: { x: restX + 38, y: restY + 42 },
+    menuStand: { x: restX + restW - 42, y: restY + restH - 36 },
+    waitSpot: { x: restX + restW - 102, y: restY + restH - 36 },
+    door: { x: restX + restW - 42, y: restY + restH },
+    shopkeeper: { x: marketX + 54, y: marketY + 58 },
+    marketX, marketY
+  };
+}
+function findNearestInteractable() {
+  const m = getMapLayout(), p = state.player, range = 58;
+  let candidates = [
+    { type: 'fridge', obj: m.fridge, dist: Math.hypot(p.x - m.fridge.x, p.y - m.fridge.y), label: 'เปิดตู้เย็น' },
+    { type: 'menu', obj: m.menuStand, dist: Math.hypot(p.x - m.menuStand.x, p.y - m.menuStand.y), label: 'ดูสมุดเมนู' },
+    { type: 'grocery', obj: m.shopkeeper, dist: Math.hypot(p.x - m.shopkeeper.x, p.y - m.shopkeeper.y), label: 'ซื้อของชำ' }
+  ];
+  const waitingCust = state.customers.find(c => c.state === 'waiting_seat');
+  if (waitingCust) candidates.push({ type: 'seat_customer', obj: waitingCust, dist: Math.hypot(p.x - waitingCust.x, p.y - waitingCust.y), label: 'เชิญนั่งโต๊ะ' });
+  state.stoves.forEach(s => {
+    let lbl = s.done ? 'หยิบอาหาร' : (p.holding && p.holding.type === 'raw' && !s.cookingRecipeId ? 'ผัดในกระทะ' : 'เตาผัด');
+    candidates.push({ type: 'stove', obj: s, dist: Math.hypot(p.x - s.x, p.y - s.y), label: lbl });
+  });
+  state.counters.forEach(c => {
+    let lbl = c.foodRecipeId ? 'หยิบจานเสิร์ฟ' : (p.holding && p.holding.type === 'cooked' ? 'วางรอเสิร์ฟ' : 'เคาน์เตอร์');
+    candidates.push({ type: 'counter', obj: c, dist: Math.hypot(p.x - c.x, p.y - c.y), label: lbl });
+  });
+  state.tables.forEach(t => {
+    const cust = state.customers.find(c => c.id === t.customerId);
+    let lbl = 'โต๊ะอาหาร';
+    if (t.dirty) lbl = 'เก็บจานสกปรก';
+    else if (cust && cust.state === 'seated_ordering') lbl = 'รับออเดอร์';
+    else if (cust && cust.state === 'waiting_food' && p.holding && p.holding.type === 'cooked' && p.holding.recipeId === cust.orderRecipeId) lbl = 'เสิร์ฟอาหาร';
+    candidates.push({ type: 'table', obj: t, dist: Math.hypot(p.x - t.x, p.y - t.y), label: lbl });
+  });
+  state.sinks.forEach(sk => {
+    let lbl = (p.holding && p.holding.type === 'dirty' && !sk.hasDirtyPlate) ? 'ล้างจาน' : 'ซิงก์ล้างจาน';
+    candidates.push({ type: 'sink', obj: sk, dist: Math.hypot(p.x - sk.x, p.y - sk.y), label: lbl });
+  });
+  candidates = candidates.filter(c => c.dist <= range).sort((a, b) => a.dist - b.dist);
+  return candidates[0] || null;
+}
+function triggerHandAction() {
+  const target = state.nearestTarget;
+  if (!target) return;
+  const p = state.player;
+  if (target.type === 'fridge') openFridgePrepModal();
+  else if (target.type === 'menu') openMenuModal();
+  else if (target.type === 'grocery') openGroceryModal();
+  else if (target.type === 'seat_customer') {
+    const emptyTable = state.tables.find(t => !t.customerId && !t.dirty);
+    if (emptyTable) seatCustomerAtTable(target.obj, emptyTable);
+    else addFloatingText(p.x, p.y - 35, 'ไม่มีโต๊ะว่าง!', '#ff6b6b');
+  } else if (target.type === 'stove') {
+    const s = target.obj;
+    if (s.done && !p.holding) {
+      p.holding = { type: 'cooked', recipeId: s.cookingRecipeId };
+      s.cookingRecipeId = null; s.done = false; s.progress = 0;
+      addFloatingText(s.x, s.y - 30, 'ตักใส่จานแล้ว!', '#2ecc71');
+    } else if (!s.cookingRecipeId && p.holding && p.holding.type === 'raw') {
+      s.cookingRecipeId = p.holding.recipeId; s.progress = 0; s.done = false; p.holding = null;
+      addFloatingText(s.x, s.y - 30, 'กำลังผัด...', '#f1c40f');
+    }
+  } else if (target.type === 'counter') {
+    const c = target.obj;
+    if (!c.foodRecipeId && p.holding && p.holding.type === 'cooked') {
+      c.foodRecipeId = p.holding.recipeId; p.holding = null;
+      addFloatingText(c.x, c.y - 25, 'วางรอเสิร์ฟ', '#74b9ff');
+    } else if (c.foodRecipeId && !p.holding) {
+      p.holding = { type: 'cooked', recipeId: c.foodRecipeId }; c.foodRecipeId = null;
+    }
+  } else if (target.type === 'table') {
+    const t = target.obj, cust = state.customers.find(c => c.id === t.customerId);
+    if (t.dirty && !p.holding) {
+      t.dirty = false; p.holding = { type: 'dirty' };
+      addFloatingText(t.x, t.y - 30, 'เก็บจานแล้ว', '#dfe6e9');
+    } else if (cust && cust.state === 'seated_ordering') {
+      cust.state = 'waiting_food';
+      const rec = RECIPES.find(r => r.id === cust.orderRecipeId);
+      addFloatingText(cust.x, cust.y - 40, `สั่ง: ${rec.name}`, '#ffeaa7');
+    } else if (cust && cust.state === 'waiting_food' && p.holding && p.holding.type === 'cooked') {
+      if (p.holding.recipeId === cust.orderRecipeId) { serveCustomer(cust, t); p.holding = null; }
+      else addFloatingText(cust.x, cust.y - 40, 'สั่งคนละเมนู!', '#ff7675');
+    }
+  } else if (target.type === 'sink') {
+    const sk = target.obj;
+    if (!sk.hasDirtyPlate && p.holding && p.holding.type === 'dirty') {
+      sk.hasDirtyPlate = true; sk.progress = 0; p.holding = null;
+      addFloatingText(sk.x, sk.y - 30, 'กำลังล้างจาน...', '#74b9ff');
+    }
+  }
+}
+function seatCustomerAtTable(cust, table) { table.customerId = cust.id; cust.tableId = table.id; cust.state = 'walking_to_table'; cust.targetX = table.x + 24; cust.targetY = table.y - 4; }
+function serveCustomer(cust, table) {
+  const rec = RECIPES.find(r => r.id === cust.orderRecipeId);
+  cust.state = 'eating'; cust.eatTimer = 4.5; table.foodRecipeId = rec.id;
+  state.servedCount += 1; state.stars = Math.min(5.0, +(state.servedCount * 0.2).toFixed(1));
+  addFloatingText(cust.x, cust.y - 45, `เสิร์ฟ ${rec.name}! +1 จาน`, '#55efc4'); updateHUD();
+}
+function addFloatingText(x, y, text, color) { state.floatingTexts.push({ x, y, text, color, life: 1.3 }); }
+function updateHUD() {
+  document.getElementById('hud-money').innerText = state.money;
+  document.getElementById('hud-stars').innerText = state.stars.toFixed(1);
+  document.getElementById('hud-served').innerText = state.servedCount;
+  ['shrimp', 'pork', 'basil', 'rice', 'egg'].forEach(k => document.getElementById('stk-' + k).innerText = state.inventory[k]);
+}
+function checkBankruptcy() {
+  const inv = state.inventory;
+  if (RECIPES.some(r => Object.entries(r.req).every(([k, amt]) => inv[k] >= amt))) return;
+  if (state.player.holding && (state.player.holding.type === 'raw' || state.player.holding.type === 'cooked')) return;
+  if (state.stoves.some(s => s.cookingRecipeId) || state.counters.some(c => c.foodRecipeId) || state.customers.some(c => c.state === 'eating')) return;
+  let minNeeded = Infinity;
+  RECIPES.forEach(r => {
+    let cost = 0;
+    Object.entries(r.req).forEach(([k, amt]) => { cost += Math.max(0, amt - inv[k]) * GROCERY_ITEMS.find(g => g.id === k).price; });
+    if (cost < minNeeded) minNeeded = cost;
+  });
+  if (state.money < minNeeded) document.getElementById('bankrupt-modal').style.display = 'flex';
+}
+function resetGame() { initState(); }
+function openModal(id) {
+  closeModals();
+  if (id === 'fridge-view-modal') renderFridgeStock();
+  if (id === 'build-modal') renderBuildModal();
+  if (id === 'staff-modal') renderStaffModal();
+  document.getElementById(id).style.display = 'flex';
+}
+function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
+function openGroceryModal() {
+  document.getElementById('shop-money').innerText = state.money;
+  const list = document.getElementById('grocery-list'); list.innerHTML = '';
+  GROCERY_ITEMS.forEach(item => {
+    const qty = buyQuantities[item.id] || 1, totalCost = item.price * qty, row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = `<div class="row-info"><h4>${item.icon} ${item.name} (${item.price}฿/ชิ้น)</h4><p>ในตู้เย็นมี: ${state.inventory[item.id]} ชิ้น</p></div><div class="row-actions"><button class="qty-btn" onclick="changeBuyQty('${item.id}', -1)">-</button><strong>${qty}</strong><button class="qty-btn" onclick="changeBuyQty('${item.id}', 1)">+</button><button class="buy-btn" ${state.money < totalCost ? 'disabled' : ''} onclick="buyGrocery('${item.id}')">ซื้อ (${totalCost}฿)</button></div>`;
+    list.appendChild(row);
+  });
+  openModal('grocery-modal');
+}
+function changeBuyQty(id, delta) { buyQuantities[id] = Math.max(1, (buyQuantities[id] || 1) + delta); openGroceryModal(); }
+function buyGrocery(id) {
+  const item = GROCERY_ITEMS.find(g => g.id === id), qty = buyQuantities[id] || 1, cost = item.price * qty;
+  if (state.money >= cost) { state.money -= cost; state.inventory[id] += qty; updateHUD(); openGroceryModal(); }
+}
+function openMenuModal() {
+  const list = document.getElementById('menu-list'); list.innerHTML = '';
+  RECIPES.forEach(r => {
+    const row = document.createElement('div'); row.className = 'list-row';
+    row.innerHTML = `<div class="row-info"><h4>${r.icon} ${r.name} — ราคาขาย ${r.price} บาท</h4><p>วัตถุดิบที่ใช้: ${r.desc}</p></div>`;
+    list.appendChild(row);
+  });
+  openModal('menu-modal');
+}
+function openFridgePrepModal() {
+  const list = document.getElementById('fridge-prep-list'); list.innerHTML = '';
+  RECIPES.forEach(r => {
+    const canMake = Object.entries(r.req).every(([k, amt]) => state.inventory[k] >= amt), row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = `<div class="row-info"><h4>${r.icon} เตรียมชุด ${r.name}</h4><p>ใช้: ${r.desc}</p></div><button class="buy-btn" ${!canMake || state.player.holding ? 'disabled' : ''} onclick="prepDishFromFridge('${r.id}')">หยิบวัตถุดิบ</button>`;
+    list.appendChild(row);
+  });
+  openModal('fridge-modal');
+}
+function prepDishFromFridge(recipeId) {
+  const r = RECIPES.find(x => x.id === recipeId);
+  if (!Object.entries(r.req).every(([k, amt]) => state.inventory[k] >= amt) || state.player.holding) return;
+  Object.entries(r.req).forEach(([k, amt]) => state.inventory[k] -= amt);
+  state.player.holding = { type: 'raw', recipeId: r.id }; updateHUD(); closeModals();
+  addFloatingText(state.player.x, state.player.y - 35, `หยิบชุด ${r.name}`, '#74b9ff');
+}
+function renderFridgeStock() {
+  const list = document.getElementById('fridge-stock-list'); list.innerHTML = '';
+  GROCERY_ITEMS.forEach(item => {
+    const row = document.createElement('div'); row.className = 'list-row';
+    row.innerHTML = `<div class="row-info"><h4>${item.icon} ${item.name}</h4></div><strong>${state.inventory[item.id]} ชิ้น</strong>`;
+    list.appendChild(row);
+  });
+}
+function renderBuildModal() {
+  const list = document.getElementById('build-list');
+  const items = [
+    { name: `ขยายพื้นไม้ร้านอาหาร (ระดับ ${state.floorLevel + 1})`, desc: 'เพิ่มพื้นที่ร้านให้กว้างขึ้น วางโต๊ะและเตาได้มากขึ้น', cost: 150 * state.floorLevel, action: () => { state.floorLevel++; } },
+    { name: `ซื้อโต๊ะอาหารเพิ่ม (มี ${state.tables.length} โต๊ะ)`, desc: 'รองรับลูกค้ามานั่งทานพร้อมกันได้มากขึ้น', cost: 100 + state.tables.length * 40, action: () => { const idx = state.tables.length; state.tables.push({ id: idx + 1, x: 110 + (idx % 3) * 80, y: 290 + Math.floor(idx / 3) * 55, customerId: null, foodRecipeId: null, dirty: false }); } },
+    { name: `ซื้อเตาผัด & กระทะเพิ่ม (มี ${state.stoves.length} เตา)`, desc: 'ช่วยให้เชฟหลายคนผัดอาหารพร้อมกันได้', cost: 140 + state.stoves.length * 60, action: () => { const idx = state.stoves.length; state.stoves.push({ id: idx + 1, x: 105 + idx * 48, y: 155, cookingRecipeId: null, progress: 0, done: false }); state.counters.push({ id: idx + 1, x: 155 + idx * 42, y: 215, foodRecipeId: null }); } },
+    { name: `ซื้อซิงก์ล้างจานเพิ่ม (มี ${state.sinks.length} ซิงก์)`, desc: 'ช่วยให้พนักงานล้างจานได้เร็วขึ้น', cost: 120 + state.sinks.length * 50, action: () => { const idx = state.sinks.length; state.sinks.push({ id: idx + 1, x: 205 + idx * 44, y: 155, hasDirtyPlate: false, progress: 0 }); } }
+  ];
+  list.innerHTML = '';
+  items.forEach((it, i) => {
+    const row = document.createElement('div'); row.className = 'list-row';
+    row.innerHTML = `<div class="row-info"><h4>${it.name}</h4><p>${it.desc}</p></div><button class="buy-btn" ${state.money < it.cost ? 'disabled' : ''} id="bld-btn-${i}">สร้าง (${it.cost}฿)</button>`;
+    list.appendChild(row);
+    document.getElementById(`bld-btn-${i}`).onclick = () => { if (state.money >= it.cost) { state.money -= it.cost; it.action(); updateHUD(); renderBuildModal(); } };
+  });
+}
+function renderStaffModal() {
+  const list = document.getElementById('staff-list'); list.innerHTML = '';
+  STAFF_TYPES.forEach(st => {
+    const count = state.staff.filter(s => s.role === st.id).length, row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = `<div class="row-info"><h4>${st.name} (จ้างแล้ว ${count} คน)</h4><p>${st.desc}</p></div><button class="buy-btn" ${state.money < st.cost ? 'disabled' : ''} onclick="hireStaff('${st.id}')">จ้าง (${st.cost}฿)</button>`;
+    list.appendChild(row);
+  });
+}
+function hireStaff(roleId) {
+  const st = STAFF_TYPES.find(s => s.id === roleId);
+  if (state.money < st.cost) return;
+  state.money -= st.cost; const m = getMapLayout();
+  state.staff.push({ id: Date.now() + Math.random(), role: roleId, color: st.color, x: m.restX + 70 + Math.random() * 40, y: m.restY + 90 + Math.random() * 30, holding: null });
+  updateHUD(); renderStaffModal();
+}
+function update(dt) {
+  if (!started) return;
+  const m = getMapLayout(), p = state.player;
+  let vx = joyVec.x, vy = joyVec.y;
+  if (keys['w'] || keys['arrowup']) vy -= 1;
+  if (keys['s'] || keys['arrowdown']) vy += 1;
+  if (keys['a'] || keys['arrowleft']) vx -= 1;
+  if (keys['d'] || keys['arrowright']) vx += 1;
+  const mag = Math.hypot(vx, vy);
+  if (mag > 0.08) {
+    p.x = Math.max(24, Math.min(viewW - 24, p.x + (vx / Math.max(1, mag)) * p.speed * dt));
+    p.y = Math.max(96, Math.min(viewH - 24, p.y + (vy / Math.max(1, mag)) * p.speed * dt));
+    p.walkAnim += dt * 10;
+  } else p.walkAnim = 0;
 
-  <!-- Modal: Fridge Prep Selector -->
-  <div class="modal-overlay" id="fridge-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>🧊 เลือกชุดวัตถุดิบในตู้เย็น</h3>
-        <button class="close-btn" onclick="closeModals()">ปิด</button>
-      </div>
-      <div class="modal-body" id="fridge-prep-list"></div>
+  state.nearestTarget = findNearestInteractable();
+  const handBtn = document.getElementById('hand-btn'), handLabel = document.getElementById('hand-label');
+  if (state.nearestTarget) { handBtn.classList.add('ready'); handLabel.innerText = state.nearestTarget.label; }
+  else { handBtn.classList.remove('ready'); handLabel.innerText = 'โต้ตอบ'; }
+
+  state.stoves.forEach(s => { if (s.cookingRecipeId && !s.done) { s.progress += dt / 3.0; if (s.progress >= 1) { s.progress = 1; s.done = true; } } });
+  state.sinks.forEach(sk => { if (sk.hasDirtyPlate) { sk.progress += dt / 2.5; if (sk.progress >= 1) { sk.hasDirtyPlate = false; sk.progress = 0; } } });
+
+  state.spawnTimer -= dt;
+  if (state.spawnTimer <= 0 && state.customers.length < state.tables.length + 1) {
+    state.spawnTimer = 6.5;
+    const recipe = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+    const hairColors = ['#2d3436', '#6c5ce7', '#d63031', '#e17055', '#0984e3', '#fdcb6e'], shirtColors = ['#ff7675', '#74b9ff', '#a29bfe', '#55efc4', '#fab1a0', '#ffeaa7'];
+    state.customers.push({ id: Date.now() + Math.random(), x: m.door.x, y: viewH + 20, targetX: m.menuStand.x, targetY: m.menuStand.y + 18, state: 'walking_to_menu', orderRecipeId: recipe.id, timer: 0, eatTimer: 0, tableId: null, hairColor: hairColors[Math.floor(Math.random() * hairColors.length)], shirtColor: shirtColors[Math.floor(Math.random() * shirtColors.length)], walkAnim: 0 });
+  }
+  for (let i = state.customers.length - 1; i >= 0; i--) {
+    const c = state.customers[i];
+    if (c.state === 'walking_to_menu' || c.state === 'walking_to_table' || c.state === 'leaving') {
+      const dx = c.targetX - c.x, dy = c.targetY - c.y, dist = Math.hypot(dx, dy);
+      if (dist > 4) { c.x += (dx / dist) * 85 * dt; c.y += (dy / dist) * 85 * dt; c.walkAnim += dt * 9; }
+      else {
+        c.walkAnim = 0;
+        if (c.state === 'walking_to_menu') { c.state = 'reading_menu'; c.timer = 1.6; }
+        else if (c.state === 'walking_to_table') c.state = 'seated_ordering';
+        else if (c.state === 'leaving') { state.customers.splice(i, 1); checkBankruptcy(); }
+      }
+    } else if (c.state === 'reading_menu') {
+      c.timer -= dt; if (c.timer <= 0) { c.state = 'waiting_seat'; c.x = m.waitSpot.x; c.y = m.waitSpot.y; }
+    } else if (c.state === 'eating') {
+      c.eatTimer -= dt;
+      if (c.eatTimer <= 0) {
+        const table = state.tables.find(t => t.id === c.tableId), rec = RECIPES.find(r => r.id === c.orderRecipeId);
+        state.money += rec.price; updateHUD(); addFloatingText(c.x, c.y - 40, `+${rec.price} บาท`, '#2ecc71');
+        if (table) { table.customerId = null; table.foodRecipeId = null; table.dirty = true; }
+        c.state = 'leaving'; c.targetX = m.door.x; c.targetY = viewH + 30;
+      }
+    }
+  }
+  updateStaffAI(dt, m);
+  for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+    state.floatingTexts[i].y -= 24 * dt; state.floatingTexts[i].life -= dt;
+    if (state.floatingTexts[i].life  5) { entity.x += (dx / dist) * speed * dt; entity.y += (dy / dist) * speed * dt; return false; }
+  return true;
+}
+function updateStaffAI(dt, m) {
+  state.staff.forEach(s => {
+    if (s.role === 'cashier') {
+      const waitCust = state.customers.find(c => c.state === 'waiting_seat'), emptyTbl = state.tables.find(t => !t.customerId && !t.dirty), orderCust = state.customers.find(c => c.state === 'seated_ordering');
+      if (waitCust && emptyTbl) { if (moveTowards(s, waitCust.x, waitCust.y - 18, 100, dt)) seatCustomerAtTable(waitCust, emptyTbl); }
+      else if (orderCust) { if (moveTowards(s, orderCust.x - 24, orderCust.y, 100, dt)) orderCust.state = 'waiting_food'; }
+      else moveTowards(s, m.waitSpot.x - 15, m.waitSpot.y - 25, 80, dt);
+    }
+    if (s.role === 'buyer') {
+      const neededItem = GROCERY_ITEMS.find(g => state.inventory[g.id] < 2 && state.money >= g.price);
+      if (neededItem) {
+        if (moveTowards(s, m.shopkeeper.x - 26, m.shopkeeper.y, 115, dt) && state.money >= neededItem.price) {
+          state.money -= neededItem.price; state.inventory[neededItem.id] += 1; updateHUD(); addFloatingText(s.x, s.y - 30, `ซื้อ ${neededItem.name}`, '#1abc9c');
+        }
+      } else moveTowards(s, m.restX + 32, m.restY + 95, 80, dt);
+    }
+    if (s.role === 'chef') {
+      const doneStove = state.stoves.find(st => st.done), freeCounter = state.counters.find(c => !c.foodRecipeId), freeStove = state.stoves.find(st => !st.cookingRecipeId), activeOrder = state.customers.find(c => c.state === 'waiting_food');
+      if (s.holding && s.holding.type === 'cooked' && freeCounter) { if (moveTowards(s, freeCounter.x, freeCounter.y - 16, 105, dt)) { freeCounter.foodRecipeId = s.holding.recipeId; s.holding = null; } }
+      else if (!s.holding && doneStove && freeCounter) { if (moveTowards(s, doneStove.x, doneStove.y + 18, 105, dt)) { s.holding = { type: 'cooked', recipeId: doneStove.cookingRecipeId }; doneStove.cookingRecipeId = null; doneStove.done = false; doneStove.progress = 0; } }
+      else if (s.holding && s.holding.type === 'raw' && freeStove) { if (moveTowards(s, freeStove.x, freeStove.y + 18, 105, dt)) { freeStove.cookingRecipeId = s.holding.recipeId; freeStove.progress = 0; s.holding = null; } }
+      else if (!s.holding && freeStove && activeOrder) {
+        const rec = RECIPES.find(r => r.id === activeOrder.orderRecipeId);
+        if (Object.entries(rec.req).every(([k, amt]) => state.inventory[k] >= amt) && moveTowards(s, m.fridge.x + 25, m.fridge.y + 15, 105, dt)) {
+          Object.entries(rec.req).forEach(([k, amt]) => state.inventory[k] -= amt); s.holding = { type: 'raw', recipeId: rec.id }; updateHUD();
+        }
+      }
+    }
+    if (s.role === 'server') {
+      const readyCounter = state.counters.find(c => c.foodRecipeId);
+      if (s.holding && s.holding.type === 'cooked') {
+        const targetCust = state.customers.find(c => c.state === 'waiting_food' && c.orderRecipeId === s.holding.recipeId), targetTbl = targetCust ? state.tables.find(t => t.id === targetCust.tableId) : null;
+        if (targetCust && targetTbl && moveTowards(s, targetTbl.x - 24, targetTbl.y, 115, dt)) { serveCustomer(targetCust, targetTbl); s.holding = null; }
+      } else if (!s.holding && readyCounter) {
+        if (state.customers.some(c => c.state === 'waiting_food' && c.orderRecipeId === readyCounter.foodRecipeId) && moveTowards(s, readyCounter.x, readyCounter.y + 18, 115, dt)) {
+          s.holding = { type: 'cooked', recipeId: readyCounter.foodRecipeId }; readyCounter.foodRecipeId = null;
+        }
+      } else moveTowards(s, state.counters[0].x + 26, state.counters[0].y + 12, 85, dt);
+    }
+    if (s.role === 'cleaner') {
+      const dirtyTbl = state.tables.find(t => t.dirty), freeSink = state.sinks.find(sk => !sk.hasDirtyPlate);
+      if (s.holding && s.holding.type === 'dirty' && freeSink) { if (moveTowards(s, freeSink.x, freeSink.y + 20, 110, dt)) { freeSink.hasDirtyPlate = true; freeSink.progress = 0; s.holding = null; } }
+      else if (!s.holding && dirtyTbl && freeSink) { if (moveTowards(s, dirtyTbl.x, dirtyTbl.y + 18, 110, dt)) { dirtyTbl.dirty = false; s.holding = { type: 'dirty' }; } }
+      else moveTowards(s, state.sinks[0].x + 24, state.sinks[0].y + 22, 85, dt);
+    }
+  });
+}
+function drawCharacter(x, y, opts) {
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(x, y + 14, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+  const bob = opts.seated ? 3 : Math.abs(Math.sin(opts.walkAnim || 0)) * 3, bodyY = y - bob;
+  ctx.fillStyle = opts.shirtColor || '#3498db'; ctx.beginPath(); ctx.roundRect(x - 10, bodyY - 8, 20, 20, 6); ctx.fill();
+  if (opts.isChef) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 7, bodyY - 3, 14, 14); }
+  ctx.fillStyle = '#ffeaa7'; ctx.beginPath(); ctx.arc(x, bodyY - 16, 11, 0, Math.PI * 2); ctx.fill();
+  if (opts.isChef) {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 8, bodyY - 31, 16, 8); ctx.beginPath();
+    ctx.arc(x - 5, bodyY - 32, 6, 0, Math.PI * 2); ctx.arc(x + 5, bodyY - 32, 6, 0, Math.PI * 2); ctx.arc(x, bodyY - 34, 7, 0, Math.PI * 2); ctx.fill();
+  } else { ctx.fillStyle = opts.hairColor || '#2d3436'; ctx.beginPath(); ctx.arc(x, bodyY - 19, 11.5, Math.PI, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#2d3436'; ctx.beginPath(); ctx.arc(x - 3.5, bodyY - 16, 1.5, 0, Math.PI * 2); ctx.arc(x + 3.5, bodyY - 16, 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#2d3436'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, bodyY - 14.5, 3.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  if (opts.holding) {
+    let icon = '🍽️';
+    if (opts.holding.type === 'raw') icon = '🥗';
+    else if (opts.holding.type === 'cooked') { const r = RECIPES.find(x => x.id === opts.holding.recipeId); icon = r ? r.icon : '🍛'; }
+    else if (opts.holding.type === 'dirty') icon = '🥣';
+    ctx.font = '16px sans-serif'; ctx.fillText(icon, x + 8, bodyY - 22);
+  }
+  ctx.restore();
+}
+function draw() {
+  ctx.clearRect(0, 0, viewW, viewH); if (!started) return;
+  const m = getMapLayout();
+  ctx.fillStyle = '#558b2f'; ctx.fillRect(0, 0, viewW, viewH);
+  ctx.fillStyle = '#95a5a6'; ctx.fillRect(m.restX, m.restY + m.restH, viewW - m.restX, 36);
+  ctx.fillStyle = '#5d4037'; ctx.fillRect(m.restX, m.restY - 20, m.restW, 20);
+  ctx.fillStyle = '#d4a373'; ctx.fillRect(m.restX, m.restY, m.restW, m.restH);
+  ctx.strokeStyle = '#bc8a5f'; ctx.lineWidth = 1;
+  for (let y = m.restY; y < m.restY + m.restH; y += 22) { ctx.beginPath(); ctx.moveTo(m.restX, y); ctx.lineTo(m.restX + m.restW, y); ctx.stroke(); }
+  ctx.strokeStyle = '#4e342e'; ctx.lineWidth = 4; ctx.strokeRect(m.restX, m.restY - 20, m.restW, m.restH + 20);
+
+  ctx.fillStyle = '#e67e22'; ctx.fillRect(m.marketX, m.marketY - 14, 110, 20);
+  ctx.fillStyle = '#f39c12'; ctx.fillRect(m.marketX, m.marketY + 6, 110, 78);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('🛒 ตลาดของชำ', m.marketX + 18, m.marketY);
+  ctx.fillStyle = '#dff9fb'; ctx.fillRect(m.marketX + 10, m.marketY + 14, 30, 38); ctx.strokeStyle = '#0984e3'; ctx.strokeRect(m.marketX + 10, m.marketY + 14, 30, 38);
+  drawCharacter(m.shopkeeper.x, m.shopkeeper.y, { shirtColor: '#00b894', hairColor: '#6c5ce7' });
+
+  ctx.fillStyle = '#ecf0f1'; ctx.fillRect(m.fridge.x - 16, m.fridge.y - 26, 32, 42); ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 2; ctx.strokeRect(m.fridge.x - 16, m.fridge.y - 26, 32, 42);
+  ctx.fillStyle = '#2d3436'; ctx.font = 'bold 10px sans-serif'; ctx.fillText('ตู้เย็น', m.fridge.x - 13, m.fridge.y + 28);
+
+  ctx.fillStyle = '#8d6e63'; ctx.fillRect(m.menuStand.x - 15, m.menuStand.y - 11, 30, 22);
+  ctx.fillStyle = '#111111'; ctx.fillRect(m.menuStand.x - 8, m.menuStand.y - 7, 16, 13);
+  ctx.fillStyle = '#2d3436'; ctx.fillText('เมนู', m.menuStand.x - 10, m.menuStand.y + 22);
+
+  state.stoves.forEach(s => {
+    ctx.fillStyle = '#636e72'; ctx.fillRect(s.x - 18, s.y - 15, 36, 28);
+    ctx.fillStyle = '#2d3436'; ctx.beginPath(); ctx.arc(s.x, s.y - 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(s.x + 8, s.y - 4, 9, 4);
+    if (s.cookingRecipeId) {
+      const r = RECIPES.find(x => x.id === s.cookingRecipeId);
+      ctx.font = '14px sans-serif'; ctx.fillText(r ? r.icon : '🍳', s.x - 7, s.y + 3);
+      ctx.fillStyle = '#000'; ctx.fillRect(s.x - 16, s.y - 23, 32, 5);
+      ctx.fillStyle = s.done ? '#2ecc71' : '#f1c40f'; ctx.fillRect(s.x - 16, s.y - 23, 32 * s.progress, 5);
+    }
+  });
+  state.counters.forEach(c => {
+    ctx.fillStyle = '#b2bec3'; ctx.fillRect(c.x - 18, c.y - 11, 36, 20);
+    if (c.foodRecipeId) { const r = RECIPES.find(x => x.id === c.foodRecipeId); ctx.font = '15px sans-serif'; ctx.fillText(r ? r.icon : '🍛', c.x - 8, c.y + 4); }
+  });
+  state.sinks.forEach(sk => {
+    ctx.fillStyle = '#74b9ff'; ctx.fillRect(sk.x - 16, sk.y - 14, 32, 26); ctx.strokeStyle = '#0984e3'; ctx.strokeRect(sk.x - 16, sk.y - 14, 32, 26);
+    ctx.fillStyle = '#2d3436'; ctx.fillText('ซิงก์', sk.x - 12, sk.y + 22);
+    if (sk.hasDirtyPlate) {
+      ctx.font = '14px sans-serif'; ctx.fillText('🥣', sk.x - 7, sk.y + 3);
+      ctx.fillStyle = '#000'; ctx.fillRect(sk.x - 15, sk.y - 22, 30, 5);
+      ctx.fillStyle = '#00cec9'; ctx.fillRect(sk.x - 15, sk.y - 22, 30 * sk.progress, 5);
+    }
+  });
+  state.tables.forEach(t => {
+    ctx.fillStyle = '#a0522d'; ctx.fillRect(t.x + 16, t.y - 8, 13, 15);
+    ctx.fillStyle = '#6d4c41'; ctx.beginPath(); ctx.roundRect(t.x - 16, t.y - 13, 32, 26, 6); ctx.fill(); ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 2; ctx.stroke();
+    if (t.foodRecipeId) { const r = RECIPES.find(x => x.id === t.foodRecipeId); ctx.font = '15px sans-serif'; ctx.fillText(r ? r.icon : '🍛', t.x - 9, t.y + 5); }
+    else if (t.dirty) { ctx.font = '14px sans-serif'; ctx.fillText('🥣', t.x - 8, t.y + 5); }
+  });
+  state.customers.forEach(c => {
+    const isSeated = (c.state === 'seated_ordering' || c.state === 'waiting_food' || c.state === 'eating');
+    drawCharacter(c.x, c.y, { shirtColor: c.shirtColor, hairColor: c.hairColor, walkAnim: c.walkAnim, seated: isSeated });
+    ctx.font = '12px sans-serif';
+    if (c.state === 'waiting_seat') { ctx.fillStyle = '#fff'; ctx.fillText('🙋 รอโต๊ะ', c.x - 20, c.y - 32); }
+    else if (c.state === 'seated_ordering') { ctx.fillStyle = '#ffeaa7'; ctx.fillText('💬 สั่งอาหาร', c.x - 24, c.y - 32); }
+    else if (c.state === 'waiting_food') { const r = RECIPES.find(x => x.id === c.orderRecipeId); ctx.fillText(r ? r.icon : '🍽️', c.x - 7, c.y - 32); }
+  });
+  state.staff.forEach(s => drawCharacter(s.x, s.y, { shirtColor: s.color, isChef: s.role === 'chef', holding: s.holding, walkAnim: 4 }));
+  drawCharacter(state.player.x, state.player.y, { shirtColor: '#2d3436', isChef: true, holding: state.player.holding, walkAnim: state.player.walkAnim });
+
+  if (state.nearestTarget) {
+    const obj = state.nearestTarget.obj;
+    ctx.strokeStyle = '#ffeaa7'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(obj.x, obj.y, 24, 0, Math.PI * 2); ctx.stroke();
+  }
+  state.floatingTexts.forEach(ft => { ctx.fillStyle = ft.color; ctx.font = 'bold 12px sans-serif'; ctx.fillText(ft.text, ft.x - 28, ft.y); });
+}
+function gameLoop(ts) {
+  const dt = Math.min(0.05, (ts - lastTime) / 1000);
+  lastTime = ts; update(dt); draw(); requestAnimationFrame(gameLoop);
+}
+lastTime = performance.now();
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
