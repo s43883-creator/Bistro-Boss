@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BISTRO BOSS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; -webkit-user-select: none; }
+  body { background: #14171d; color: #fff; overflow: hidden; width: 100vw; height: 100vh; display: flex; flex-direction: column; }
+
+  /* Title Screen */
+  #title-screen {
+    position: absolute; inset: 0; background: radial-gradient(circle at center, #2c3e50 0%, #14171d 100%);
+    z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; text-align: center; padding: 20px;
+  }
+  .game-logo {
+    font-size: 3.2rem; font-weight: 900; color: #f1c40f; letter-spacing: 3px;
+    text-shadow: 0 4px 20px rgba(241, 196, 15, 0.55);
+  }
+  .game-sub { color: #dfe6e9; font-size: 0.98rem; max-width: 420px; line-height: 1.5; }
+  .play-btn {
+    background: linear-gradient(45deg, #2ecc71, #27ae60); color: #fff; border: none;
+    padding: 14px 40px; border-radius: 14px; font-size: 1.2rem; font-weight: bold;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(46, 204, 113, 0.45); transition: 0.15s;
+  }
+  .play-btn:active { transform: scale(0.95); }
+
+  /* Top HUD */
+  .top-hud {
+    position: absolute; top: 8px; left: 8px; right: 8px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .hud-col { display: flex; flex-direction: column; gap: 5px; pointer-events: auto; }
+  .hud-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .brand-tag {
+    background: linear-gradient(135deg, #f39c12, #d35400); color: #fff; padding: 5px 11px; border-radius: 10px;
+    font-weight: 900; font-size: 0.85rem; letter-spacing: 1px; box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+  .stat-pill {
+    background: rgba(18, 22, 30, 0.92); border: 1.5px solid #3d485d;
+    padding: 5px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: bold;
+    display: flex; align-items: center; gap: 5px; box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+  .money-pill { border-color: #2ecc71; color: #2ecc71; }
+  .star-pill { border-color: #f1c40f; color: #f1c40f; }
+  .serve-pill { border-color: #3498db; color: #74b9ff; }
+  .stock-bar {
+    background: rgba(18, 22, 30, 0.88); border: 1px solid #3d485d;
+    padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; color: #dfe6e9;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  
+  .hud-btn {
+    background: #2c3e50; color: #fff; border: 1.5px solid #576574;
+    padding: 6px 11px; border-radius: 10px; font-size: 0.8rem; font-weight: bold;
+    cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.35); transition: 0.1s;
+  }
+  .hud-btn:active { transform: scale(0.95); }
+  .btn-build { background: #e67e22; border-color: #f39c12; color: #fff; }
+  .btn-staff { background: #8e44ad; border-color: #9b59b6; color: #fff; }
+  .btn-stock { background: #16a085; border-color: #1abc9c; color: #fff; }
+
+  /* Canvas */
+  #gameCanvas { display: block; width: 100%; height: 100%; background: #2d3436; }
+
+  /* Controls */
+  .joystick-zone {
+    position: absolute; bottom: 20px; left: 20px; width: 112px; height: 112px;
+    background: rgba(255, 255, 255, 0.14); border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%; z-index: 15; touch-action: none;
+  }
+  .joystick-knob {
+    position: absolute; top: 50%; left: 50%; width: 44px; height: 44px;
+    background: rgba(255, 255, 255, 0.92); border-radius: 50%;
+    transform: translate(-50%, -50%); box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    pointer-events: none;
+  }
+  .action-btn {
+    position: absolute; bottom: 24px; right: 24px; width: 84px; height: 84px;
+    background: linear-gradient(135deg, #ff9f43, #ee5253); border: 3px solid #fff;
+    border-radius: 50%; z-index: 15; font-size: 2rem; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.5); cursor: pointer; opacity: 0.4; transition: 0.15s;
+  }
+  .action-btn.ready { opacity: 1; transform: scale(1.07); box-shadow: 0 0 20px rgba(255, 159, 67, 0.9); }
+  .action-label { font-size: 0.66rem; font-weight: bold; margin-top: -2px; }
+
+  /* Modals */
+  .modal-overlay {
+    display: none; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.8);
+    z-index: 30; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-card {
+    background: #1e2430; border: 2px solid #4a5568; border-radius: 14px;
+    width: 100%; max-width: 450px; max-height: 85vh; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+  }
+  .modal-header {
+    background: #283040; padding: 12px 16px; display: flex; justify-content: space-between;
+    align-items: center; border-bottom: 1px solid #3a4458;
+  }
+  .modal-header h3 { font-size: 1rem; color: #f1c40f; }
+  .close-btn { background: #e74c3c; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+
+  .list-row {
+    background: #272f3d; border: 1px solid #3b4659; border-radius: 10px; padding: 10px 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .row-info h4 { font-size: 0.92rem; color: #fff; margin-bottom: 3px; }
+  .row-info p { font-size: 0.76rem; color: #b2bec3; line-height: 1.3; }
+  .row-actions { display: flex; align-items: center; gap: 6px; }
+  .qty-btn {
+    background: #34495e; color: #fff; border: none; width: 28px; height: 28px;
+    border-radius: 6px; font-weight: bold; cursor: pointer;
+  }
+  .buy-btn {
+    background: #2ecc71; color: #000; border: none; padding: 7px 12px;
+    border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+  }
+  .buy-btn:disabled { background: #4a5568; color: #8892a0; cursor: not-allowed; }
+
+  /* Bankruptcy Screen */
+  #bankrupt-modal {
+    display: none; position: absolute; inset: 0; background: rgba(15, 0, 0, 0.94);
+    z-index: 50; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px; gap: 16px;
+  }
+  #bankrupt-modal h1 { font-size: 2.8rem; color: #ff4757; text-shadow: 0 0 20px rgba(255, 71, 87, 0.7); }
+  #bankrupt-modal p { color: #dfe4ea; font-size: 1rem; max-width: 360px; }
+  .restart-btn {
+    background: linear-gradient(45deg, #ff4757, #ff6b81); color: #fff; border: none;
+    padding: 12px 26px; border-radius: 10px; font-size: 1.05rem; font-weight: bold; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Title Screen -->
+  <div id="title-screen">
+    <div style="font-size: 3.6rem;">👨‍🍳🍳</div>
+    <div class="game-logo">BISTRO BOSS</div>
+    <div class="game-sub">เริ่มต้นจากเงินทุน 200 บาทกับโต๊ะอาหารตัวเดียว เดินซื้อวัตถุดิบที่ตลาดสด ผัดกะเพราและข้าวไข่เจียวเสิร์ฟลูกค้า ไต่ระดับร้านจาก 0.0 ถึง 5.0 ดาว พร้อมจ้างทีมงานและขยายร้านได้ไม่จำกัด!</div>
+    <button class="play-btn" onclick="startGame()">เปิดร้านเลย!</button>
+  </div>
+
+  <!-- Top HUD -->
+  <div class="top-hud">
+    <div class="hud-col">
+      <div class="hud-group">
+        <div class="brand-tag">🍳 BISTRO BOSS</div>
+        <div class="stat-pill money-pill">💰 <span id="hud-money">200</span> บาท</div>
+        <div class="stat-pill star-pill">⭐ <span id="hud-stars">0.0</span> / 5.0 ดาว</div>
+        <div class="stat-pill serve-pill">🍽️ เสิร์ฟแล้ว: <span id="hud-served">0</span> จาน</div>
+      </div>
+      <div class="stock-bar" id="hud-stock-bar">
+        <span>🧊 สต็อก:</span>
+        <span>🦐 กุ้ง: <b id="stk-shrimp">0</b></span>
+        <span>🥩 หมู: <b id="stk-pork">0</b></span>
+        <span>🌿 กะเพรา: <b id="stk-basil">0</b></span>
+        <span>🍚 ข้าว: <b id="stk-rice">0</b></span>
+        <span>🥚 ไข่: <b id="stk-egg">0</b></span>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="hud-btn btn-stock" onclick="openModal('fridge-view-modal')">🧊 ตู้เย็น</button>
+      <button class="hud-btn btn-build" onclick="openModal('build-modal')">🔨 ขยายร้าน</button>
+      <button class="hud-btn btn-staff" onclick="openModal('staff-modal')">👨‍🍳 จ้างพนักงาน</button>
+      <button class="hud-btn" onclick="toggleFullScreen()">⛶ แนวนอน</button>
+    </div>
+  </div>
+
+  <!-- Game World -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Virtual Joystick & Hand Action Button -->
+  <div class="joystick-zone" id="joystick-zone">
+    <div class="joystick-knob" id="joystick-knob"></div>
+  </div>
+  <button class="action-btn" id="hand-btn" onclick="triggerHandAction()">
+    <span>✋</span>
+    <span class="action-label" id="hand-label">โต้ตอบ</span>
+  </button>
+
+  <!-- Modal: Grocery Shop (Outdoor) -->
+  <div class="modal-overlay" id="grocery-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🛒 ร้านขายของชำ (เงิน: <span id="shop-money">200</span> บาท)</h3>
+        <button class="close-btn" onclick="closeModals()">ปิด</button>
+      </div>
+      <div class="modal-body" id="grocery-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Menu Book -->
+  <div class="modal-overlay" id="menu-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📖 สมุดเมนูอาหารประจำร้าน (3 เมนู)</h3>
+        <button class="close-btn" onclick="closeModals()">ปิด</button>
+      </div>
+      <div class="modal-body" id="menu-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Fridge Prep Selector -->
+  <div class="modal-overlay" id="fridge-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🧊 เลือกชุดวัตถุดิบในตู้เย็น</h3>
+        <button class="close-btn" onclick="closeModals()">ปิด</button>
+      </div>
+      <div class="modal-body" id="fridge-prep-list"></div>
